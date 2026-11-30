@@ -146,16 +146,16 @@ const PERIODOS = { hoy: [0, 1], ayer: [1, 1], anteayer: [2, 1], d7: [0, 7], d30:
 // PUNTOS (Pau, 30-11): cada sitio es un punto. El panel se puede ver por punto (solo sus cifras)
 // o «Dakota» (todo junto). El punto se saca del nombre del equipo (DK-<zona>-<maquina>).
 const PUNTOS = [["dakota", "DAKOTA"], ["rm", "RM"], ["atm", "ATM"], ["fcb", "FCB"], ["sev", "SFC"],
-  ["pta", "PTA"], ["ptb", "PTB"], ["ptm", "PTM"], ["ner", "Nerja"], ["tei", "Teide"]];
+  ["pta", "PTA"], ["ptv", "PTV"], ["ptm", "PTM"], ["ner", "Nerja"], ["tei", "Teide"]];
 const PUNTO_NOMBRE = { dakota: "Dakota · General", rm: "Bernabéu (RM)", atm: "Metropolitano (ATM)",
   fcb: "Fútbol Club Barcelona (FCB)", sev: "Sevilla Fútbol Club (SFC)", pta: "Plaza de Toros Alicante (PTA)",
-  ptb: "Plaza de Toros Ventas (PTB)", ptm: "Plaza de Toros Malagueta (PTM)", ner: "Nerja", tei: "Teide" };
+  ptv: "Plaza de Toros Ventas (PTV)", ptm: "Plaza de Toros Malagueta (PTM)", ner: "Nerja", tei: "Teide" };
 // Ajustes por punto (Pau, 30-11): p. ej. el Metropolitano no escanea QR ni usa escenarios.
 const PUNTO_CFG = { atm: { sinQR: true, sinEsc: true } };
 function puntoDe(eq) {
   if (eq.startsWith("DK-RM-")) return "rm";
   if (eq.startsWith("DK-MAD-ATM")) return "atm";
-  if (eq.startsWith("DK-MAD-PTV")) return "ptb";
+  if (eq.startsWith("DK-MAD-PTV")) return "ptv";
   if (eq.startsWith("DK-ALC-")) return "pta";
   if (eq.startsWith("DK-MLG-")) return "ptm";
   if (eq.startsWith("DK-NER-")) return "ner";
