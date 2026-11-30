@@ -131,6 +131,12 @@
 // usuario». Los datos los da la hoja. Direccion y clave van tras la # del enlace, no en este
 // fichero: panel.html#u=<direccion /exec>&k=<CLAVE_PANEL>
 const PARAM = new URLSearchParams(location.hash.slice(1));
+// Enlace a prueba de moviles (Pau, 30-11): #c=<base64 de "direccion\u001fclave"> no lleva «&»,
+// que algunos moviles cortan al abrir el enlace y dejaban el panel sin la clave. Se sigue
+// aceptando el formato antiguo #u=...&k=...
+let U = PARAM.get("u"), K = PARAM.get("k") || "";
+const _C = PARAM.get("c");
+if (_C) { try { const _p = atob(_C).split("\u001f"); U = _p[0]; K = _p[1] || ""; } catch (e) {} }
 const MADRE = "DK-RM-FJ1";            // la madre no opera: no cuenta
 const COLORES = ["#ff6b5b", "#5bc0ff", "#3ecf8e", "#f5b041", "#b48cff", "#ff8fd1", "#7de0d6"];
 Chart.defaults.color = "#8c8c98"; Chart.defaults.borderColor = "#24242e";
@@ -457,7 +463,7 @@ document.getElementById("bExcel").addEventListener("click", () => {
 async function cargar() {
   try {
     // En produccion los datos vienen de la hoja (hash u/k). Sin u, se lee panel.json local (pruebas).
-    const url = PARAM.get("u") ? `${PARAM.get("u")}?k=${encodeURIComponent(PARAM.get("k") || "")}&formato=json` : "panel.json";
+    const url = U ? `${U}?k=${encodeURIComponent(K)}&formato=json` : "panel.json";
     const r = await fetch(url);
     const d = await r.json();
     FILAS = d.filas.filter(x => x.equipo !== MADRE);
