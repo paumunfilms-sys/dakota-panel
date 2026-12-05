@@ -164,6 +164,12 @@ function puntoDe(eq) {
   if (eq.startsWith("DK-SEV-")) return "sev";
   return "otros";
 }
+// PANEL RESTRINGIDO (Pau, 05-12): este enlace (github.io, el de Yuri y Anna) SOLO muestra
+// Bernabeu (rm), Atletico/Metropolitano (atm) y Las Ventas (ptv). El resto de puntos no
+// aparecen ni suman en ningun sitio (ver filtro en cargar()). El panel completo de Pau esta
+// en munfilms.com/panel-dakota-y26, que es otro despliegue y NO lleva este filtro.
+const SOLO = ["rm", "atm", "ptv"];
+const permitido = eq => !SOLO.length || SOLO.includes(puntoDe(eq));
 let PUNTO = "dakota";
 const filasPunto = () => PUNTO === "dakota" ? FILAS : FILAS.filter(r => puntoDe(r.equipo) === PUNTO);
 
@@ -466,7 +472,7 @@ async function cargar() {
     const url = U ? `${U}?k=${encodeURIComponent(K)}&formato=json` : "panel.json";
     const r = await fetch(url);
     const d = await r.json();
-    FILAS = d.filas.filter(x => x.equipo !== MADRE);
+    FILAS = d.filas.filter(x => x.equipo !== MADRE && permitido(x.equipo));
     AHORA = new Date(d.ahora); hoy = fmt(AHORA);
     pintarPuntos();
     llenarMeses();
