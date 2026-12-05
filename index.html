@@ -170,7 +170,7 @@ function puntoDe(eq) {
 // en munfilms.com/panel-dakota-y26, que es otro despliegue y NO lleva este filtro.
 const SOLO = ["rm", "atm", "ptv"];
 const permitido = eq => !SOLO.length || SOLO.includes(puntoDe(eq));
-let PUNTO = "dakota";
+let PUNTO = SOLO.length ? SOLO[0] : "dakota";   // enlace restringido: entra en un punto, sin vista general
 const filasPunto = () => PUNTO === "dakota" ? FILAS : FILAS.filter(r => puntoDe(r.equipo) === PUNTO);
 
 // Cada app con su nombre y los KPIs que tienen sentido en ella (Pau, 30-11: adaptar a cada punto;
@@ -379,7 +379,11 @@ function hacer(id, tipo, data, opciones) {
 // SELECTOR DE PUNTO: solo los puntos que tienen alguna maquina en los datos (+ Dakota siempre)
 function pintarPuntos() {
   const hay = new Set(FILAS.map(r => puntoDe(r.equipo)));
-  document.getElementById("ptabs").innerHTML = PUNTOS.filter(([k]) => k === "dakota" || hay.has(k))
+  // Con SOLO (enlace restringido, p. ej. el de Anna) NO se muestra el boton DAKOTA general:
+  // solo los puntos permitidos que tengan datos, sin vista agregada de todo.
+  const vis = PUNTOS.filter(([k]) => SOLO.length ? (k !== "dakota" && SOLO.includes(k) && hay.has(k)) : (k === "dakota" || hay.has(k)));
+  if (!vis.some(([k]) => k === PUNTO)) PUNTO = vis.length ? vis[0][0] : PUNTO;
+  document.getElementById("ptabs").innerHTML = vis
     .map(([k, et]) => `<button data-k="${k}" title="${PUNTO_NOMBRE[k]}" class="${k === "dakota" ? "gen" : ""} ${k === PUNTO ? "on" : ""}">${et}</button>`).join("");
 }
 document.getElementById("ptabs").addEventListener("click", e => {
