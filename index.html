@@ -233,8 +233,14 @@ function pintar() {
   const { rango, etiqueta } = periodoActual();
   const n = rango.length;
   const f = BASE.filter(r => r.fecha >= rango[0] && r.fecha <= rango[n - 1]);
-  const diaAnt = n === 1 ? BASE.filter(r => r.fecha < rango[0] && (r.visitantes || 0) > 0)
-    .reduce((a, r) => r.fecha > a ? r.fecha : a, "") : "";
+  // BASELINE (Pau 07-12): para un dia suelto se compara contra el MISMO dia de la semana pasada
+  // (no contra el dia anterior), para no comparar domingo contra sabado-pico. Si ese dia no operó,
+  // se retrocede de 7 en 7 hasta 4 semanas.
+  let diaAnt = "";
+  if (n === 1) {
+    const opero = x => BASE.some(r => r.fecha === x && ((r.visitantes || 0) > 0 || (r.fotos_finales || 0) > 0));
+    for (let k = 1; k <= 4 && !diaAnt; k++) { const c = diaMas(rango[0], -7 * k); if (opero(c)) diaAnt = c; }
+  }
   const prev = n === 1 ? BASE.filter(r => r.fecha === diaAnt)
     : BASE.filter(r => r.fecha >= diaMas(rango[0], -n) && r.fecha < rango[0]);
   const vsDia = diaAnt ? new Date(diaAnt + "T12:00").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short"}) : "";
@@ -247,10 +253,18 @@ function pintar() {
   function delta(g, gp, k, kHora) {
     if (n === 1 && !suma(f, "visitantes") && !suma(f, "fotos_finales")) return '<span class="flat">sin actividad</span>';
     if (periodo !== "hoy") return comparar(suma(g, k), suma(gp, k), n === 1 ? `vs ${vsDia}` : "vs periodo anterior");
-    const h = AHORA.getHours(), texto = `vs ${vsDia} hasta las ${h}:00`;
-    if (kHora === "por_hora" || kHora === "_qrh") return comparar(hastaHora(g, "por_hora", h), hastaHora(gp, "por_hora", h), texto);
-    if (kHora && gp.length && gp.every(r => r[kHora])) return comparar(hastaHora(g, kHora, h), hastaHora(gp, kHora, h), texto);
-    return "";
+    // HOY (Pau 07-12): el % compara el MISMO numero grande (hoy hasta ahora) contra el dia de
+    // referencia a la misma hora (prorrateando la hora en curso). Asi numero y % miden lo mismo.
+    if (!kHora || !diaAnt) return "";
+    const hk = kHora === "_qrh" ? "_qrh" : kHora;
+    if (!gp.some(r => r[hk])) return "";
+    const h = AHORA.getHours(), frac = AHORA.getMinutes() / 60;
+    const refAhora = hastaHora(gp, hk, h) + frac * gp.reduce((a, r) => a + ((r[hk] || {})[dos(h)] || 0), 0);
+    // GUARDA (Pau 07-12): si el dia de referencia apenas habia arrancado a esta hora (empezó tarde,
+    // cerrado, rampa), la referencia es minuscula y el % se dispara sin sentido. Mejor no dar % que dar uno falso.
+    const piso = k === "fotos_finales" ? 25 : 8;
+    if (refAhora < piso) return '<span class="flat">—</span>';
+    return comparar(suma(g, k), refAhora, `vs ${vsDia} a esta hora`);
   }
   const sumaSi = (g, k) => { const c = g.filter(r => r[k] != null); return c.length ? suma(c, k) : null; };
   const kpi = (lab, val, del, nota) => `<div class="kpi"><div class="lab">${lab}</div><div class="val">${val}</div><div class="del">${del || "&nbsp;"}</div>${nota ? `<div class="nota">${nota}</div>` : ""}</div>`;
